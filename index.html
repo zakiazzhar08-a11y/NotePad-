@@ -1,6 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>KodePad</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cascadia+Mono&display=swap">
 <style>
 /* BASICS */
 
@@ -347,57 +353,160 @@ div.CodeMirror-dragcursors {
 /* Help users use markselection to safely style text background */
 span.CodeMirror-selectedtext { background: none; }
 
-/* Layout: toolbar / (file list | editor over output) ; one column on narrow screens */
-:root{--bg:#f3f6f8;--panel:#e6ecf0;--ed:#ffffff;--fg:#17222b;--mut:#5b6b78;--line:#cfd9e0;--acc:#0b6e8f;--on:#fff;--err:#b3261e;--kw:#8431a8;--str:#256b2c;--num:#a04b00;--com:#677784;--def:#0b57b0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--panel:#16202a;--ed:#0c1217;--fg:#dbe5ec;--mut:#8b9daa;--line:#273540;--acc:#4cc3e0;--on:#05222c;--err:#ff8a80;--kw:#d49cf0;--str:#9bd68f;--num:#f2b46d;--com:#71869a;--def:#7fb6ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10171d;--panel:#16202a;--ed:#0c1217;--fg:#dbe5ec;--mut:#8b9daa;--line:#273540;--acc:#4cc3e0;--on:#05222c;--err:#ff8a80;--kw:#d49cf0;--str:#9bd68f;--num:#f2b46d;--com:#71869a;--def:#7fb6ff;color-scheme:dark}
-html,body{height:100%}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);overflow:hidden}
+.CodeMirror-foldmarker {
+  color: blue;
+  text-shadow: #b9f 1px 1px 2px, #b9f -1px -1px 2px, #b9f 1px -1px 2px, #b9f -1px 1px 2px;
+  font-family: arial;
+  line-height: .3;
+  cursor: pointer;
+}
+.CodeMirror-foldgutter {
+  width: .7em;
+}
+.CodeMirror-foldgutter-open,
+.CodeMirror-foldgutter-folded {
+  cursor: pointer;
+}
+.CodeMirror-foldgutter-open:after {
+  content: "\25BE";
+}
+.CodeMirror-foldgutter-folded:after {
+  content: "\25B8";
+}
+.CodeMirror-dialog {
+  position: absolute;
+  left: 0; right: 0;
+  background: inherit;
+  z-index: 15;
+  padding: .1em .8em;
+  overflow: hidden;
+  color: inherit;
+}
+
+.CodeMirror-dialog-top {
+  border-bottom: 1px solid #eee;
+  top: 0;
+}
+
+.CodeMirror-dialog-bottom {
+  border-top: 1px solid #eee;
+  bottom: 0;
+}
+
+.CodeMirror-dialog input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 20em;
+  color: inherit;
+  font-family: monospace;
+}
+
+.CodeMirror-dialog button {
+  font-size: 70%;
+}
+/* Layout: title / menu / toolbar / tabs / editor / keys / output / status. One light look, like a classic desktop editor */
+:root{--bg:#f0f0f0;--ed:#fff;--fg:#111;--mut:#555;--line:#c4c4c4;--hi:#dbeafb;--chrome:#fff;--gut:#e8e8e8;--gutfg:#6d6d6d;--active:#e8e8ff;--kw:#0000ff;--type:#8000ff;--str:#808080;--num:#e8700a;--com:#008000;--op:#000080;--bi:#0080c0;color-scheme:light}
+body.dark{--bg:#2b2b2b;--ed:#1e1e1e;--fg:#e4e4e4;--mut:#a8a8a8;--line:#4a4a4a;--hi:#3b4b5e;--chrome:#333;--gut:#2a2a2a;--gutfg:#909090;--active:#2c2f3f;--kw:#6fa8ff;--type:#c79bff;--str:#b5b5b5;--num:#ffab52;--com:#6fc46f;--op:#9fd0ff;--bi:#4fc3d9;color-scheme:dark}
+html,body{height:100%}*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);overflow:hidden}
 button,input{font:inherit;color:inherit}
-button{background:var(--ed);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc)}
-.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-header b{font-family:ui-monospace,Menlo,monospace;margin-right:auto}
-main{flex:1;min-height:0;display:flex}
-nav{width:190px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px 8px 8px 16px;overflow:auto}
-nav button{text-align:left;background:none;border-color:transparent;font-family:ui-monospace,Menlo,monospace;font-size:13px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-nav button[aria-current="true"]{background:var(--ed);border-color:var(--line);font-weight:700}
-.work{flex:1;min-width:0;display:flex;flex-direction:column}
+button{background:var(--ed);border:1px solid var(--line);border-radius:2px;min-height:32px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #0a64c2}
+.title{background:var(--chrome);padding:4px 16px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menubar{display:flex;background:var(--chrome);padding:0 8px;overflow-x:auto;flex:none}
+.menubar button{border-color:transparent;background:none}.menubar button:hover{background:var(--hi)}
+#menu{position:fixed;z-index:40;background:var(--chrome);border:1px solid var(--line);box-shadow:2px 3px 8px #0003;min-width:220px;max-height:70%;overflow:auto;display:flex;flex-direction:column;padding:3px}
+#menu button{white-space:pre;text-align:left;border:0;min-height:38px;flex:none}#menu button:hover{background:var(--hi)}#menu hr{width:100%;border:0;border-top:1px solid var(--line)}
+header{display:flex;gap:2px;align-items:center;padding:3px 8px;border-block:1px solid var(--line);overflow-x:auto;flex:none}
+header button{flex:none;min-width:34px;background:none;border-color:transparent;display:flex;align-items:center;justify-content:center;gap:5px}
+header button:hover{background:var(--hi);border-color:#7fb0e6}
+header i{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+header svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#choose{border-color:var(--line);background:var(--ed);font-size:13px;white-space:nowrap}
+#run{color:#137a1f;font-weight:600}#stop{color:#b3261e}
+nav{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tab{display:flex;flex:none;background:#d6d6d6;border:1px solid var(--line);border-bottom:0;border-top:3px solid transparent}
+.tab.on{background:#fff;border-top-color:var(--tab)}
+.tab button{border:0;background:none;min-height:30px}.tab button+button{color:#a33;padding:0 9px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
 .ed{flex:3;min-height:0;position:relative;background:var(--ed)}
-.CodeMirror{position:absolute;inset:0;height:auto;background:var(--ed);color:var(--fg);font-family:ui-monospace,Menlo,monospace;font-size:var(--fs,16px);line-height:1.5}
-.CodeMirror-gutters{background:var(--ed);border-color:var(--line)}
-.CodeMirror-linenumber{color:var(--com)}
-.CodeMirror-cursor{border-left:2px solid var(--acc)}
-.CodeMirror div.CodeMirror-selected,.CodeMirror-focused div.CodeMirror-selected{background:color-mix(in srgb,var(--acc) 28%,transparent)}
-.cm-s-default .cm-keyword,.cm-s-default .cm-tag{color:var(--kw)}.cm-s-default .cm-string{color:var(--str)}.cm-s-default .cm-number,.cm-s-default .cm-atom{color:var(--num)}.cm-s-default .cm-comment{color:var(--com)}.cm-s-default .cm-def,.cm-s-default .cm-attribute,.cm-s-default .cm-builtin,.cm-s-default .cm-property{color:var(--def)}.cm-s-default .cm-variable-2,.cm-s-default .cm-variable-3,.cm-s-default .cm-qualifier{color:var(--fg)}
-.keys{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--panel);border-block:1px solid var(--line);flex:none}
-.keys button{flex:none;min-width:40px;font-family:ui-monospace,Menlo,monospace}
-.out{flex:2;min-height:0;display:flex;flex-direction:column}
-.bar{display:flex;gap:8px;align-items:center;padding:4px 8px;color:var(--mut)}
+.CodeMirror{position:absolute;inset:0;height:auto;font-family:"Courier New",Courier,monospace;font-size:var(--fs,16px);line-height:1.35}
+.CodeMirror-gutters{background:#e8e8e8;border:0}.CodeMirror-linenumber{color:#6d6d6d}
+.CodeMirror-activeline-background{background:#e8e8ff}
+.CodeMirror-foldgutter{width:14px}.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{cursor:pointer;color:#555;text-align:center}
+.CodeMirror-foldgutter-open:after{content:"\229F"}.CodeMirror-foldgutter-folded:after{content:"\229E"}
+.CodeMirror-foldmarker{color:#00f;background:#e8e8e8;cursor:pointer;padding:0 4px}
+.cm-s-default .cm-keyword,.cm-s-default .cm-tag{color:#0000ff;font-weight:bold}.cm-s-default .cm-type,.cm-s-default .cm-variable-3{color:#8000ff}
+.cm-s-default .cm-string{color:#808080}.cm-s-default .cm-number,.cm-s-default .cm-atom{color:#e8700a}.cm-s-default .cm-comment{color:#008000}
+.cm-s-default .cm-def,.cm-s-default .cm-variable,.cm-s-default .cm-variable-2,.cm-s-default .cm-property{color:#000}.cm-s-default .cm-operator{color:#000080;font-weight:bold}.cm-s-default .cm-builtin{color:#0080c0}.cm-s-default .cm-attribute{color:#c00}
+.keys{display:flex;gap:4px;overflow-x:auto;padding:4px 8px;border-block:1px solid var(--line);flex:none}
+.keys button{flex:none;min-width:38px;font-family:ui-monospace,Menlo,monospace}
+.out{flex:2;min-height:0;display:flex;flex-direction:column;background:#fff}
+.bar{display:flex;gap:8px;align-items:center;padding:2px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar span{margin-right:auto}
-#log{flex:1;overflow:auto;margin:0;padding:8px 12px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#log .e{color:var(--err)}#log .m{color:var(--mut)}
+#log{flex:1;overflow:auto;margin:0;padding:6px 12px;font:14px/1.45 "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#log .e{color:#b3261e}#log .m{color:var(--mut)}
 iframe{flex:1;border:0;background:#fff;width:100%}
-form{display:flex;gap:8px;padding:6px 8px}
-form input{flex:1;min-width:0;background:var(--ed);border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:16px}
-dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(340px,90vw)}
-dialog form{flex-wrap:wrap;padding:0;justify-content:flex-end}
-dialog p{width:100%;margin:0}dialog input{flex:none;width:100%;min-height:38px}
-@media (max-width:640px){main{flex-direction:column}nav{width:auto;flex-direction:row;border-right:0;padding:6px 16px}}
+form{display:flex;gap:8px;padding:5px 8px}
+form input{flex:1;min-width:0;border:1px solid var(--line);padding:0 8px;font-size:16px;background:#fff}
+footer{display:flex;gap:18px;padding:3px 16px;border-top:1px solid var(--line);font-size:12px;white-space:pre;overflow-x:auto;flex:none;font-variant-numeric:tabular-nums}
+footer span:first-child{margin-right:auto}
+dialog{background:var(--bg);color:var(--fg);border:1px solid #888;width:min(340px,90vw)}
+dialog form{flex-wrap:wrap;padding:0;justify-content:flex-end}dialog p{width:100%;margin:0}dialog input{flex:none;width:100%;min-height:38px}
+.CodeMirror-dialog input{font-size:16px}
+body.nokeys .keys,body.noout .out{display:none}
+
+body{position:relative}
+.CodeMirror,.CodeMirror-dialog{background:var(--ed);color:var(--fg)}
+.CodeMirror-gutters{background:var(--gut)}.CodeMirror-linenumber{color:var(--gutfg)}.CodeMirror-activeline-background{background:var(--active)}
+.CodeMirror-cursor{border-left:2px solid var(--fg)}.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:var(--gutfg)}.CodeMirror-foldmarker{background:var(--gut);color:var(--kw);text-shadow:none}
+body.dark .CodeMirror-selected{background:#3a4f73}
+.cm-s-default .cm-keyword,.cm-s-default .cm-tag{color:var(--kw)}.cm-s-default .cm-type,.cm-s-default .cm-variable-3{color:var(--type)}.cm-s-default .cm-string{color:var(--str)}.cm-s-default .cm-number,.cm-s-default .cm-atom{color:var(--num)}.cm-s-default .cm-comment{color:var(--com)}.cm-s-default .cm-def,.cm-s-default .cm-variable,.cm-s-default .cm-variable-2,.cm-s-default .cm-property{color:var(--fg)}.cm-s-default .cm-operator{color:var(--op)}.cm-s-default .cm-builtin,.cm-s-default .cm-attribute{color:var(--bi)}
+header svg{width:22px;height:22px;stroke-width:1.5;stroke:#37474f}body.dark header svg [fill="none"]{stroke:#e0e6ea}
+header button[aria-pressed="true"]{background:var(--hi);border-color:#7fb0e6}
+#run{color:#16912a}body.dark #run{color:#6fdc7f}
+.keys button.hide{position:sticky;right:0;background:var(--hi)}
+.out{background:#0c0c0c;color:#e6e6e6;color-scheme:dark}
+.out .bar{background:#202020;border:0;touch-action:none;min-height:40px;padding:2px 4px 0 8px;color:#fff}
+.bar .tt{background:#0c0c0c;align-self:stretch;display:flex;align-items:center;padding:0 12px;border-radius:7px 7px 0 0;font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar #status{margin:0 auto 0 0;color:#aaa;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.out .bar button{background:none;border:0;color:#eee;min-width:34px;padding:0 6px;flex:none}
+#log{color:#e6e6e6;font:15px/1.45 "Cascadia Mono",Consolas,"Courier New",monospace}#log .e{color:#ff8a80}#log .m{color:#e6e6e6}
+.out form{background:#0c0c0c}.out form input{background:#0c0c0c;color:#fff;border:1px solid #555;font-family:monospace;caret-color:#fff}.out form button{background:#262626;color:#eee;border-color:#555}
+#grip{display:none}
+body.float .out{position:fixed;z-index:30;flex:none;border:1px solid #555;border-radius:9px;overflow:hidden;box-shadow:0 14px 40px #0008;max-width:100vw;max-height:100%}
+body.float .bar{cursor:move}
+body.float #grip{display:block;position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#999 55% 60%,transparent 60% 72%,#999 72% 77%,transparent 77%)}
+body.float form{padding-right:34px}
+body.noout .out{display:none}
+
+#log{color:#ccc;font:15px/1.25 "Cascadia Mono",Consolas,Menlo,monospace;padding:8px 8px 24px;cursor:text}#log .m{color:#ccc}
+#log form{display:inline;padding:0;background:none}
+#log form input{flex:none;display:inline-block;border:0;outline:0;padding:0;margin:0;height:1.25em;background:none;color:#ccc;font:inherit;font-size:16px;caret-color:#fff;vertical-align:baseline;width:2ch;max-width:100%;border-radius:0}
+body.float form{padding-right:0}
+
+/* Layar pendek (keyboard layar terbuka): judul dan status bar disembunyikan, editor diberi tinggi minimal */
+.ed{min-height:150px}
+@media (max-height:620px){
+ .title,footer{display:none}
+ body{overflow-y:auto}
+ main{min-height:230px}
+ .menubar button{min-height:28px}header{padding-block:1px}header button{min-height:30px}
+ .keys{padding-block:2px}.keys button{min-height:30px}
+}
 </style>
-<header><b>KodePad</b>
-<button id="new">+ File</button><button id="ren">Ganti nama</button><button id="del">Hapus</button><button id="copy">Salin</button><button id="open">Impor</button><input type="file" id="pick" hidden>
-<button id="fm" aria-label="Perkecil huruf">A−</button><button id="fp" aria-label="Perbesar huruf">A+</button>
-<button id="stop">Stop</button><button id="run" class="pri">▶ Jalankan</button></header>
-<main><nav id="files" aria-label="Daftar file"></nav>
-<div class="work"><div class="ed"><textarea id="code"></textarea></div>
+</head>
+<body>
+<div class="title" id="title">KodePad</div><div class="menubar" id="menubar"></div><div id="menu" hidden></div>
+<header><button id="choose" aria-haspopup="true" title="Pilih file"></button><i></i><button id="run" title="Jalankan" aria-label="Jalankan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="#43a047"/></svg>Jalankan</button><button id="stop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z" fill="#e53935"/></svg></button><button id="term" title="Terminal" aria-label="Terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z" fill="#111"/><path d="M6 9l4 3-4 3M12 16h6" style="stroke:#7CFC7C"/></svg></button><i></i><button id="new" title="File baru" aria-label="File baru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l4 4v14H5z" fill="#e3f2fd"/><circle cx="16" cy="17" r="5" fill="#43a047"/><path d="M16 14.5v5M13.5 17h5" style="stroke:#fff"/></svg></button><button id="open" title="Impor file" aria-label="Impor file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h9v11H3z" fill="#ffb300"/><path d="M3 19l3-8h16l-3 8z" fill="#ffe082"/></svg></button><button id="ren" title="Ganti nama" aria-label="Ganti nama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffa726"/><path d="M14 6l4 4" fill="none"/></svg></button><button id="del" title="Hapus file" aria-label="Hapus file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 14H7z" fill="#ef5350"/><path d="M4 7h16M9 7V4h6v3" fill="none"/></svg></button><i></i><button id="cut" title="Potong" aria-label="Potong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3" fill="#ef5350"/><circle cx="18" cy="18" r="3" fill="#ef5350"/><path d="M8 16L18 3M16 16L6 3" fill="none"/></svg></button><button id="copy" title="Salin" aria-label="Salin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11v13H4z" fill="#90caf9"/><path d="M9 8h11v13H9z" fill="#e3f2fd"/></svg></button><button id="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 10l7 6v-4c5 0 8 2 9 8 3-8-1-12-9-12z" fill="#66bb6a"/></svg></button><button id="redo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l7 6-7 6v-4c-5 0-8 2-9 8-3-8 1-12 9-12z" fill="#42a5f5"/></svg></button><i></i><button id="find" title="Cari" aria-label="Cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/></svg></button><button id="rep" title="Ganti" aria-label="Ganti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="#fff59d"/><path d="M14 3v4h4" fill="none"/><path d="M8 11h8l-3-3M16 15H8l3 3" fill="none"/></svg></button><button id="fm" title="Perkecil huruf" aria-label="Perkecil huruf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/><path d="M7 10h6" fill="none"/></svg></button><button id="fp" title="Perbesar huruf" aria-label="Perbesar huruf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/><path d="M7 10h6M10 7v6" fill="none"/></svg></button><i></i><button id="com" title="Komentar" aria-label="Komentar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H10l-5 4v-4H3z" fill="#a5d6a7"/><path d="M11 7l-3 7M16 7l-3 7" fill="none"/></svg></button><button id="wrap" title="Bungkus baris" aria-label="Bungkus baris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 11h15a3.5 3.5 0 010 7h-6M15 15l-3 3 3 3M3 18h5" fill="none"/></svg></button><button id="kbd" title="Tombol simbol" aria-label="Tombol simbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2z" fill="#b39ddb"/><path d="M6 10h1M10 10h1M14 10h1M17 10h1M7 15h10" fill="none"/></svg></button><button id="theme" title="Tema" aria-label="Tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#ffca28"/><path d="M12 4a8 8 0 010 16z" fill="#3949ab"/></svg></button><input type="file" id="pick" hidden></header>
+<main><div class="ed"><textarea id="code"></textarea></div>
 <div class="keys" id="keys"></div>
-<section class="out"><div class="bar"><span id="status">Output</span><button id="clear">Bersihkan</button></div>
-<pre id="log"><span class="m">Tekan ▶ Jalankan (atau ⌘/Ctrl + Enter).</span></pre>
+<section class="out"><div class="bar" id="tbar"><span class="tt">Administrator: Terminal</span><span id="status">Output</span><button id="clear" title="Bersihkan" aria-label="Bersihkan">⌫</button><button id="dock" title="Lepas atau tempel" aria-label="Lepas atau tempel terminal">❐</button><button id="tclose" aria-label="Tutup terminal">✕</button></div>
+<pre id="log"><form id="in"><input id="inv" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Ketik di terminal"></form></pre>
 <iframe id="prev" title="Pratinjau" sandbox="allow-scripts" hidden></iframe>
-<form id="in" hidden><input id="inv" autocomplete="off" autocapitalize="off" aria-label="Input program"><button class="pri">Kirim</button></form></section></div></main>
+<div id="grip"></div></section></main>
+<footer><span id="s-lang"></span><span id="s-len"></span><span id="s-pos"></span><span>LF</span><span>UTF-8</span><span id="s-ins">INS</span></footer>
 <dialog id="dlg"><form method="dialog" id="df"><p id="dm"></p><input id="di" autocapitalize="off" autocorrect="off" spellcheck="false"><button value="no" formnovalidate>Batal</button><button value="ok" class="pri">OK</button></form></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
@@ -408,6 +517,17 @@ dialog p{width:100%;margin:0}dialog input{flex:none;width:100%;min-height:38px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/jump-to-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
 <script>
@@ -423,13 +543,33 @@ if(!st.go){st.go=1;if(!('main.go' in st.files)){st.files['main.go']=GOSAMPLE;st.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(canSave){canSave=false;print('Penyimpanan browser tidak tersedia. Salin kodemu sebelum menutup halaman.\n','e')}}};
 const ext=n=>n.split('.').pop().toLowerCase();
 const mode=n=>({py:'python',go:'go',js:'javascript',json:{name:'javascript',json:true},html:'htmlmixed',css:'css'})[ext(n)]||null;
-const cm=CodeMirror.fromTextArea($('code'),{lineNumbers:true,autoCloseBrackets:true,matchBrackets:true,indentUnit:4,lineWrapping:true,
+const cm=CodeMirror.fromTextArea($('code'),{lineNumbers:true,autoCloseBrackets:true,matchBrackets:true,indentUnit:4,lineWrapping:!!st.wrap,styleActiveLine:true,foldGutter:true,gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
  extraKeys:{'Cmd-Enter':()=>run(),'Ctrl-Enter':()=>run(),Tab:c=>c.somethingSelected()?c.indentSelection('add'):c.replaceSelection(c.getOption('indentWithTabs')?'\t':' '.repeat(c.getOption('indentUnit')))}});
 let loading=false;
 cm.on('change',()=>{if(!loading){st.files[st.cur]=cm.getValue();save()}});
 function show(){loading=true;cm.setOption('mode',mode(st.cur));const u=ext(st.cur)==='py'?4:2;cm.setOption('indentUnit',u);const g=ext(st.cur)==='go';cm.setOption('indentWithTabs',g);cm.setOption('tabSize',4);cm.setValue(st.files[st.cur]);cm.clearHistory();loading=false;
- $('files').replaceChildren(...Object.keys(st.files).sort().map(n=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-current',n===st.cur);b.onclick=()=>{st.cur=n;save();show()};return b}));}
-function print(t,c){const l=$('log'),s=document.createElement('span');if(c)s.className=c;s.textContent=t;l.append(s);while(l.childNodes.length>2000)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+ $('choose').textContent=st.cur+' ▾';$('title').textContent=st.cur+' - KodePad';stat()}
+const LANG={go:'Go',py:'Python',js:'JavaScript',html:'HTML',css:'CSS'};
+function stat(){const c=cm.getCursor(),n=LANG[ext(st.cur)];$('s-lang').textContent=n?n+' source file':'Normal text file';$('s-len').textContent='length: '+cm.getValue().length+'   lines: '+cm.lineCount();$('s-pos').textContent='Ln: '+(c.line+1)+'   Col: '+(c.ch+1)+'   Pos: '+(cm.indexFromPos(c)+1);$('s-ins').textContent=cm.state.overwrite?'OVR':'INS'}
+cm.on('cursorActivity',stat);cm.on('change',stat);
+const M=$('menu'),closeM=()=>{M.hidden=true};
+const act=id=>()=>$(id).click(),tog=c=>()=>{document.body.classList.toggle(c);cm.refresh()};
+const menus={File:()=>[['Baru…',act('new')],['Impor…',act('open')],['Ganti nama…',act('ren')],['Hapus…',act('del')],null,...Object.keys(st.files).sort().map(n=>['Buka '+n,()=>{st.cur=n;save();show()}])],
+Edit:()=>[['Undo',()=>cm.undo()],['Redo',()=>cm.redo()],['Pilih semua',()=>cm.execCommand('selectAll')],['Salin semua kode',act('copy')]],
+Search:()=>[['Cari…',()=>cm.execCommand('findPersistent')],['Ganti…',()=>cm.execCommand('replace')],['Ke baris…',()=>cm.execCommand('jumpToLine')]],
+View:()=>[['Perbesar huruf',act('fp')],['Perkecil huruf',act('fm')],['Bungkus baris panjang',act('wrap')],['Tampil/sembunyi tombol simbol',act('kbd')],['Tampil/sembunyi terminal',act('term')],['Terminal melayang / menempel',act('dock')],null,['Tema: ikuti perangkat',()=>setTheme('auto')],['Tema: terang',()=>setTheme('light')],['Tema: gelap',()=>setTheme('dark')],null,...[['',['Otomatis']],...Object.entries(PROMPT)].map(([k,v])=>[((st.dev||'')===k?'✓ ':'')+'Prompt: '+v[0],()=>setDev(k)])],
+Run:()=>[['Jalankan',()=>run()],['Stop',act('stop')]]};
+function openM(b,items){const r=b.getBoundingClientRect();
+ M.replaceChildren(...items.map(it=>{if(!it)return document.createElement('hr');const x=document.createElement('button');x.textContent=it[0];x.onclick=()=>{closeM();it[1]()};return x}));
+ M.hidden=false;M.style.top=r.bottom+'px';M.style.left=Math.max(4,Math.min(r.left,innerWidth-M.offsetWidth-4))+'px'}
+for(const name in menus){const b=document.createElement('button');b.textContent=name;b.onclick=()=>openM(b,menus[name]());$('menubar').append(b)}
+$('choose').onclick=()=>openM($('choose'),[...Object.keys(st.files).sort().map(n=>[(n===st.cur?'✓ ':'   ')+n+'  ('+(LANG[ext(n)]||'Teks')+')',()=>{st.cur=n;save();show()}]),null,['+ File baru…',act('new')]]);
+addEventListener('pointerdown',e=>{if(!M.contains(e.target)&&!$('menubar').contains(e.target)&&!$('choose').contains(e.target))closeM()});addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('undo').onclick=()=>cm.undo();$('redo').onclick=()=>cm.redo();$('find').onclick=()=>cm.execCommand('findPersistent');
+const F=$('in'),I=$('inv');
+const grow=()=>I.style.width=(I.value.length+2)+'ch';I.addEventListener('input',grow);
+function cls(){$('log').replaceChildren(F)}
+function print(t,c){const l=$('log'),s=document.createElement('span');if(c)s.className=c;s.textContent=t;l.insertBefore(s,F);while(l.childNodes.length>2000)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 function ask(msg,val){return new Promise(r=>{const d=$('dlg');$('dm').textContent=msg;$('di').hidden=val===null;$('di').value=val||'';d.returnValue='';d.onclose=()=>r(d.returnValue==='ok'?(val===null?true:$('di').value.trim()):null);d.showModal()})}
 async function name(msg,val){const n=await ask(msg,val);if(!n||n===val)return null;if(Object.hasOwn(st.files,n)||n==='__proto__'){print('Nama "'+n+'" sudah dipakai atau tidak boleh.\n','e');return null}return n}
 $('new').onclick=async()=>{const n=await name('Nama file baru (mis. latihan.py)','');if(n){st.files[n]='';st.cur=n;save();show();cm.focus()}};
@@ -444,10 +584,25 @@ $('fm').onclick=()=>size(-1);$('fp').onclick=()=>size(1);
 .forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{f();cm.focus()};$('keys').append(b)});
 
 let worker=null, pending=null, runId=0;
-function need(p,cb){if(p)print(p);pending=cb;$('in').hidden=false;$('inv').value='';$('inv').focus()}
-$('in').onsubmit=e=>{e.preventDefault();const v=$('inv').value,cb=pending;pending=null;$('in').hidden=true;print(v+'\n','m');cb&&cb(v)};
-function halt(){runId++;if(worker){worker.terminate();worker=null}pending=null;$('in').hidden=true;$('prev').srcdoc='';$('status').textContent='Output'}
-const done=()=>{$('status').textContent='Selesai'};
+function need(p,cb){if(p)print(p);pending=cb;F.hidden=false;I.value='';grow();I.focus({preventScroll:true});$('log').scrollTop=$('log').scrollHeight}
+F.onsubmit=e=>{e.preventDefault();const v=I.value,cb=pending;I.value='';grow();if(cb){pending=null;F.hidden=true;print(v+'\n');cb(v)}else command(v)};
+$('log').addEventListener('click',()=>{if(!F.hidden&&!String(getSelection()))I.focus({preventScroll:true})});
+function command(v){
+ const c=v.trim(),m=c.match(/^(?:go run|python3?|node|start)\s+(\S+)$/i);
+ if(m&&Object.hasOwn(st.files,m[1])){st.cur=m[1];save();show();run();if(!pending)I.focus({preventScroll:true});return}
+ if(/^(cls|clear)$/i.test(c)){cls();$('log').hidden=false;$('prev').hidden=true;print(PS);return}
+ print(v+'\n');
+ if(/^(dir|ls)$/i.test(c))print(Object.keys(st.files).sort().join('\n')+'\n');
+ else if(/^help$/i.test(c))print('go run <file.go>\npython <file.py>\nnode <file.js>\ndir\ncls\n');
+ else if(m)print('File tidak ditemukan: '+m[1]+'\n','e');
+ else if(c)print('Perintah tidak dikenal. Ketik help.\n','e');
+ print((c?'\n':'')+PS)}
+function halt(){runId++;if(worker){worker.terminate();worker=null}pending=null;F.hidden=true;I.value='';$('prev').srcdoc='';$('status').textContent='Output'}
+const PROMPT={win:['Windows','C:\\tugas>'],iphone:['iPhone','iOS:\\tugas>'],ipad:['iPad','iPadOS:\\tugas>'],android:['Android','Android:\\tugas>'],mac:['Mac','~/tugas % '],linux:['Linux','~/tugas$ ']};
+function device(){const u=navigator.userAgent;if(/iPhone|iPod/.test(u))return 'iphone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'ipad';if(/Android/.test(u))return 'android';if(/Macintosh/.test(u))return 'mac';if(/Linux/.test(u))return 'linux';return 'win'}
+let PS=(PROMPT[st.dev]||PROMPT[device()])[1];
+function setDev(d){st.dev=d;save();PS=(PROMPT[d]||PROMPT[device()])[1];showTerm(true);if(!$('status').textContent.startsWith('Menjalankan')){print(($('log').textContent?'\n':'')+PS);F.hidden=false}}
+const done=()=>{$('status').textContent='Selesai';const t=$('log').textContent;print((t.endsWith('\n')?'\n':'\n\n')+PS);F.hidden=false;if(document.activeElement===document.body)I.focus({preventScroll:true})};
 function runJS(src){
  const head='const __s=(t,v)=>postMessage({t,v});const __f=a=>a.map(x=>{if(typeof x==="string")return x;if(x instanceof Error)return String(x);try{return JSON.stringify(x)??String(x)}catch(e){return String(x)}}).join(" ")+"\\n";for(const k of ["log","info","warn","debug","table"])console[k]=(...a)=>__s("out",__f(a));console.error=(...a)=>__s("err",__f(a));let __r;const input=p=>new Promise(r=>{__r=r;__s("in",p||"")});onmessage=e=>__r(e.data);onunhandledrejection=e=>__s("err",String(e.reason)+"\\n");(async()=>{try{\n';
  const url=URL.createObjectURL(new Blob([head+src+'\n;__s("done")}catch(e){__s("err",String(e)+"\\n");__s("done")}})();'],{type:'text/javascript'}));
@@ -494,17 +649,48 @@ function runHTML(src){
 }
 addEventListener('message',e=>{if(e.source===$('prev').contentWindow&&e.data&&'kp' in e.data){print(e.data.v+'\n',e.data.kp);$('log').hidden=false}});
 function run(){
- halt();$('log').replaceChildren();
+ showTerm(true);
+ halt();
  let f=st.cur;const x=ext(f),web=x==='html'||x==='css';
  $('prev').hidden=!web;$('log').hidden=web;
- if(web){if(x==='css')f=Object.hasOwn(st.files,'index.html')?'index.html':null;if(!f){$('log').hidden=false;$('prev').hidden=true;print('Buat index.html untuk melihat CSS ini.\n','e');return}$('status').textContent='Pratinjau '+f;runHTML(st.files[f]);return}
+ if(web){if(x==='css')f=Object.hasOwn(st.files,'index.html')?'index.html':null;if(!f){$('log').hidden=false;$('prev').hidden=true;print('Buat index.html untuk melihat CSS ini.\n','e');return}$('status').textContent='Pratinjau '+f;runHTML(st.files[f]);F.hidden=false;return}
  $('status').textContent='Menjalankan '+f+'…';
+ const log=$('log').textContent;print((log.endsWith(PS)?'':(log&&!log.endsWith('\n')?'\n\n':'')+PS)+({go:'go run ',py:'python ',js:'node '}[x]||'')+f+'\n');
  if(x==='js')runJS(st.files[f]);else if(x==='go')runGo(st.files[f]);else if(x==='py')runPy(st.files[f]);else{print('Yang bisa dijalankan: .go, .py, .js, .html, .css\n','e');done()}
 }
 $('run').onclick=run;
-$('stop').onclick=()=>{halt();print('Dihentikan.\n','m')};
-$('clear').onclick=()=>{$('log').replaceChildren();$('log').hidden=false;$('prev').hidden=true};
+$('stop').onclick=()=>{const busy=$('status').textContent.startsWith('Menjalankan');halt();$('log').hidden=false;$('prev').hidden=true;if(busy)print('^C\n\n'+PS);F.hidden=false};
+$('clear').onclick=()=>{const busy=$('status').textContent.startsWith('Menjalankan');cls();if(!busy){print(PS);F.hidden=false}$('log').hidden=false;$('prev').hidden=true};
 document.documentElement.style.setProperty('--fs',(st.fs||16)+'px');show();
+const B=document.body,O=document.querySelector('.out'),mq=matchMedia('(prefers-color-scheme: dark)');
+if(st.float===undefined)st.float=true;
+function theme(){const h=document.documentElement.dataset.theme,t=st.theme||'auto';B.classList.toggle('dark',t==='dark'||(t==='auto'&&(h?h==='dark':mq.matches)))}
+function setTheme(t){st.theme=t;save();theme()}
+mq.addEventListener('change',theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+$('theme').onclick=()=>setTheme(B.classList.contains('dark')?'light':'dark');
+function press(){$('kbd').setAttribute('aria-pressed',!st.nokeys);$('term').setAttribute('aria-pressed',!B.classList.contains('noout'));$('wrap').setAttribute('aria-pressed',!!st.wrap)}
+function keys(){B.classList.toggle('nokeys',!!st.nokeys);press();cm.refresh()}
+$('kbd').onclick=()=>{st.nokeys=!st.nokeys;save();keys()};
+{const h=document.createElement('button');h.className='hide';h.textContent='▼ Sembunyikan';h.onclick=()=>$('kbd').click();$('keys').append(h)}
+function place(){if(!st.float){O.removeAttribute('style');return}
+ const W=innerWidth,H=B.clientHeight,p=st.pos||{w:560,h:380,x:W-576,y:130};
+ const w=Math.min(Math.max(p.w,280),W),h=Math.min(Math.max(p.h,180),H),x=Math.min(Math.max(p.x,0),W-w),y=Math.min(Math.max(p.y,0),H-h);
+ st.pos={w,h,x,y};Object.assign(O.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'})}
+function showTerm(on){B.classList.toggle('noout',!on);if(on)place();press();cm.refresh()}
+function setFloat(f){st.float=f;B.classList.toggle('float',f);save();showTerm(true)}
+$('term').onclick=()=>showTerm(B.classList.contains('noout'));$('tclose').onclick=()=>showTerm(false);$('dock').onclick=()=>setFloat(!st.float);
+function drag(el,size){el.addEventListener('pointerdown',e=>{if(!st.float||e.target.closest('button'))return;e.preventDefault();el.setPointerCapture(e.pointerId);const s={...st.pos},x0=e.clientX,y0=e.clientY;
+ el.onpointermove=m=>{const dx=m.clientX-x0,dy=m.clientY-y0;st.pos=size?{...s,w:Math.min(s.w+dx,innerWidth-s.x),h:Math.min(s.h+dy,B.clientHeight-s.y)}:{...s,x:s.x+dx,y:s.y+dy};place()};
+ el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;save()}})}
+drag($('tbar'),false);drag($('grip'),true);addEventListener('resize',()=>{if(!B.classList.contains('noout'))place()});
+$('cut').onclick=()=>{const t=cm.getSelection();if(!t){$('s-ins').textContent='Pilih teks dulu';return}try{navigator.clipboard.writeText(t).then(()=>cm.replaceSelection(''),()=>$('s-ins').textContent='Pakai menu Potong iPad')}catch(e){$('s-ins').textContent='Pakai menu Potong iPad'}};
+$('rep').onclick=()=>cm.execCommand('replace');
+$('com').onclick=()=>{if(ext(st.cur)==='html'||ext(st.cur)==='css')cm.toggleComment({fullLines:false});else cm.toggleComment({indent:true});cm.focus()};
+$('wrap').onclick=()=>{st.wrap=!st.wrap;cm.setOption('lineWrapping',st.wrap);save();press()};
+cm.addKeyMap({'Cmd-/':()=>$('com').click(),'Ctrl-/':()=>$('com').click()});
+print(PS);theme();B.classList.toggle('float',st.float);B.classList.toggle('noout',st.float);keys();
+
 </script>
 
-</body></html>
+</body>
+</html>
