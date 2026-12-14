@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Supabase account and cloud storage */
+#cloudDock{position:fixed;z-index:1000;right:14px;top:10px;font:14px system-ui,sans-serif;color:#e8e8e8}
+#cloudToggle{border:1px solid #555;border-radius:9px;background:#242424;color:#f4f4f4;padding:8px 12px;cursor:pointer;font:inherit}
+#cloudPanel{position:absolute;right:0;top:44px;width:min(350px,calc(100vw - 28px));max-height:78vh;overflow:auto;background:#202124;border:1px solid #555;border-radius:13px;padding:16px;box-shadow:0 12px 36px #0009}
+#cloudPanel h3{margin:0 0 10px;font-size:17px}#cloudPanel p{margin:7px 0;color:#bbb;font-size:13px}
+#cloudPanel input{box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#111;color:#fff;border:1px solid #555;border-radius:7px;font:inherit}
+#cloudPanel button{border:1px solid #555;border-radius:7px;background:#303238;color:#fff;padding:8px 10px;margin:5px 4px 5px 0;cursor:pointer;font:inherit}
+#cloudPanel button.primary{background:#176b4a;border-color:#23865f}#cloudPanel button:disabled{opacity:.5;cursor:wait}
+#cloudMessage{font-size:12px;color:#9ad9b5;white-space:pre-wrap;overflow-wrap:anywhere}
+#cloudProjects{border-top:1px solid #444;margin-top:10px;padding-top:8px;max-height:220px;overflow:auto}
+#cloudProjects button{display:block;width:100%;text-align:left;margin:4px 0}
+@media(max-width:600px){#cloudDock{top:7px;right:7px}#cloudToggle{padding:7px 9px;font-size:12px}}
+
+</style>
 <title>KodePad</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cascadia+Mono&display=swap">
@@ -498,7 +512,29 @@ body.float form{padding-right:0}
 </style>
 </head>
 <body>
-<div class="title" id="title">KodePad</div><div class="menubar" id="menubar"></div><div id="menu" hidden></div>
+<div class="title" id="title">KodePad</div>
+<div id="cloudDock">
+ <button id="cloudToggle" type="button">☁ Akun / Cloud</button>
+ <div id="cloudPanel" hidden>
+  <h3>Akun KodePad</h3>
+  <div id="cloudAuthForm">
+   <p>Masuk atau buat akun untuk menyimpan file secara online.</p>
+   <input id="cloudEmail" type="email" autocomplete="email" placeholder="Email">
+   <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password (minimal 6 karakter)">
+   <button class="primary" id="cloudLogin" type="button">Login</button>
+   <button id="cloudRegister" type="button">Daftar akun</button>
+  </div>
+  <div id="cloudSignedIn" hidden>
+   <p id="cloudUser"></p>
+   <button class="primary" id="cloudSave" type="button">Simpan semua file ke Cloud</button>
+   <button id="cloudLoad" type="button">Lihat file Cloud</button>
+   <button id="cloudLogout" type="button">Logout</button>
+   <div id="cloudProjects"></div>
+  </div>
+  <p id="cloudMessage" role="status" aria-live="polite"></p>
+ </div>
+</div>
+<div class="menubar" id="menubar"></div><div id="menu" hidden></div>
 <header><button id="choose" aria-haspopup="true" title="Pilih file"></button><i></i><button id="run" title="Jalankan" aria-label="Jalankan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="#43a047"/></svg>Jalankan</button><button id="stop" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z" fill="#e53935"/></svg></button><button id="term" title="Terminal" aria-label="Terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z" fill="#111"/><path d="M6 9l4 3-4 3M12 16h6" style="stroke:#7CFC7C"/></svg></button><i></i><button id="new" title="File baru" aria-label="File baru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l4 4v14H5z" fill="#e3f2fd"/><circle cx="16" cy="17" r="5" fill="#43a047"/><path d="M16 14.5v5M13.5 17h5" style="stroke:#fff"/></svg></button><button id="open" title="Impor file" aria-label="Impor file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h9v11H3z" fill="#ffb300"/><path d="M3 19l3-8h16l-3 8z" fill="#ffe082"/></svg></button><button id="ren" title="Ganti nama" aria-label="Ganti nama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffa726"/><path d="M14 6l4 4" fill="none"/></svg></button><button id="del" title="Hapus file" aria-label="Hapus file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 14H7z" fill="#ef5350"/><path d="M4 7h16M9 7V4h6v3" fill="none"/></svg></button><i></i><button id="cut" title="Potong" aria-label="Potong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3" fill="#ef5350"/><circle cx="18" cy="18" r="3" fill="#ef5350"/><path d="M8 16L18 3M16 16L6 3" fill="none"/></svg></button><button id="copy" title="Salin" aria-label="Salin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11v13H4z" fill="#90caf9"/><path d="M9 8h11v13H9z" fill="#e3f2fd"/></svg></button><button id="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4L3 10l7 6v-4c5 0 8 2 9 8 3-8-1-12-9-12z" fill="#66bb6a"/></svg></button><button id="redo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l7 6-7 6v-4c-5 0-8 2-9 8-3-8 1-12 9-12z" fill="#42a5f5"/></svg></button><i></i><button id="find" title="Cari" aria-label="Cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/></svg></button><button id="rep" title="Ganti" aria-label="Ganti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="#fff59d"/><path d="M14 3v4h4" fill="none"/><path d="M8 11h8l-3-3M16 15H8l3 3" fill="none"/></svg></button><button id="fm" title="Perkecil huruf" aria-label="Perkecil huruf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/><path d="M7 10h6" fill="none"/></svg></button><button id="fp" title="Perbesar huruf" aria-label="Perbesar huruf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#90caf9"/><path d="M15 15l5 5" fill="none"/><path d="M7 10h6M10 7v6" fill="none"/></svg></button><i></i><button id="com" title="Komentar" aria-label="Komentar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H10l-5 4v-4H3z" fill="#a5d6a7"/><path d="M11 7l-3 7M16 7l-3 7" fill="none"/></svg></button><button id="wrap" title="Bungkus baris" aria-label="Bungkus baris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 11h15a3.5 3.5 0 010 7h-6M15 15l-3 3 3 3M3 18h5" fill="none"/></svg></button><button id="kbd" title="Tombol simbol" aria-label="Tombol simbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2z" fill="#b39ddb"/><path d="M6 10h1M10 10h1M14 10h1M17 10h1M7 15h10" fill="none"/></svg></button><button id="theme" title="Tema" aria-label="Tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#ffca28"/><path d="M12 4a8 8 0 010 16z" fill="#3949ab"/></svg></button><input type="file" id="pick" hidden></header>
 <main><div class="ed"><textarea id="code"></textarea></div>
 <div class="keys" id="keys"></div>
@@ -530,6 +566,7 @@ body.float form{padding-right:0}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='kodepad.v1';
 const GOSAMPLE='package main\n\nimport "fmt"\n\nfunc main() {\n\tvar nama string\n\tfmt.Print("Siapa namamu? ")\n\tfmt.Scanln(&nama)\n\tfmt.Println("Halo,", nama)\n\tfor i := 1; i <= 5; i++ {\n\t\tfmt.Printf("%d x %d = %d\\n", i, i, i*i)\n\t}\n}\n';
@@ -689,6 +726,88 @@ $('com').onclick=()=>{if(ext(st.cur)==='html'||ext(st.cur)==='css')cm.toggleComm
 $('wrap').onclick=()=>{st.wrap=!st.wrap;cm.setOption('lineWrapping',st.wrap);save();press()};
 cm.addKeyMap({'Cmd-/':()=>$('com').click(),'Ctrl-/':()=>$('com').click()});
 print(PS);theme();B.classList.toggle('float',st.float);B.classList.toggle('noout',st.float);keys();
+
+
+// Supabase: hanya gunakan Project URL dan Publishable Key di frontend.
+const SUPABASE_URL='https://rhqryyjeoritkopsfhgl.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_hJ_R3-FVXnz5HpXi6CDFeA_sIjsSfX9';
+const cloudClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let cloudUser=null;
+const cloudMsg=(t,isError=false)=>{const el=$('cloudMessage');el.textContent=t;el.style.color=isError?'#ff9b9b':'#9ad9b5'};
+function cloudRender(user){
+ cloudUser=user||null;
+ $('cloudAuthForm').hidden=!!user;
+ $('cloudSignedIn').hidden=!user;
+ $('cloudToggle').textContent=user?'☁ '+(user.email||'Akun'):'☁ Akun / Cloud';
+ $('cloudUser').textContent=user?'Login sebagai '+user.email:'';
+ if(!user)$('cloudProjects').replaceChildren();
+}
+$('cloudToggle').onclick=()=>{$('cloudPanel').hidden=!$('cloudPanel').hidden};
+if(!cloudClient){cloudRender(null);cloudMsg('Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.',true)}
+else {
+ $('cloudLogin').onclick=async()=>{
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!email||!password){cloudMsg('Masukkan email dan password.',true);return}
+  $('cloudLogin').disabled=true;cloudMsg('Sedang login…');
+  const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
+  $('cloudLogin').disabled=false;
+  if(error)cloudMsg(error.message,true);else{cloudRender(data.user);cloudMsg('Login berhasil. File lokal belum otomatis diunggah; tekan Simpan semua file ke Cloud.')}
+ };
+ $('cloudRegister').onclick=async()=>{
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!email||password.length<6){cloudMsg('Masukkan email dan password minimal 6 karakter.',true);return}
+  $('cloudRegister').disabled=true;cloudMsg('Membuat akun…');
+  const {data,error}=await cloudClient.auth.signUp({email,password});
+  $('cloudRegister').disabled=false;
+  if(error)cloudMsg(error.message,true);
+  else if(data.session){cloudRender(data.user);cloudMsg('Akun berhasil dibuat dan kamu sudah login.')}
+  else cloudMsg('Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu login.');
+ };
+ $('cloudLogout').onclick=async()=>{const {error}=await cloudClient.auth.signOut();if(error)cloudMsg(error.message,true);else{cloudRender(null);cloudMsg('Kamu sudah logout.')}};
+ $('cloudSave').onclick=async()=>{
+  if(!cloudUser){cloudMsg('Login terlebih dahulu.',true);return}
+  $('cloudSave').disabled=true;cloudMsg('Menyimpan file ke Cloud…');
+  try{
+   const names=Object.keys(st.files);
+   for(const title of names){
+    const row={user_id:cloudUser.id,title,language:ext(title),code:st.files[title],updated_at:new Date().toISOString()};
+    const {data:existing,error:findError}=await cloudClient.from('code_projects').select('id').eq('user_id',cloudUser.id).eq('title',title).maybeSingle();
+    if(findError)throw findError;
+    const result=existing
+      ? await cloudClient.from('code_projects').update(row).eq('id',existing.id).eq('user_id',cloudUser.id)
+      : await cloudClient.from('code_projects').insert(row);
+    if(result.error)throw result.error;
+   }
+   cloudMsg(names.length+' file berhasil disimpan ke akun kamu.');
+  }catch(e){cloudMsg('Gagal menyimpan: '+(e.message||String(e)),true)}
+  $('cloudSave').disabled=false;
+ };
+ $('cloudLoad').onclick=async()=>{
+  if(!cloudUser){cloudMsg('Login terlebih dahulu.',true);return}
+  $('cloudLoad').disabled=true;cloudMsg('Mengambil daftar file…');
+  const {data,error}=await cloudClient.from('code_projects').select('id,title,language,code,updated_at').eq('user_id',cloudUser.id).order('updated_at',{ascending:false});
+  $('cloudLoad').disabled=false;
+  if(error){cloudMsg('Gagal mengambil file: '+error.message,true);return}
+  const box=$('cloudProjects');box.replaceChildren();
+  if(!data.length){cloudMsg('Belum ada file yang tersimpan di Cloud.');return}
+  cloudMsg(data.length+' file ditemukan. Pilih file untuk membukanya.');
+  data.forEach(row=>{
+   const b=document.createElement('button');
+   const date=row.updated_at?new Date(row.updated_at).toLocaleString():'Tanggal tidak tersedia';
+   b.textContent=row.title+' · '+(row.language||'teks')+' · '+date;
+   b.onclick=()=>{
+    let name=row.title||'cloud-file.txt';
+    if(Object.hasOwn(st.files,name)&&st.files[name]!==row.code){
+     const dot=name.lastIndexOf('.');name=(dot>0?name.slice(0,dot):name)+'-cloud'+(dot>0?name.slice(dot):'');
+    }
+    st.files[name]=row.code||'';st.cur=name;save();show();cm.focus();cloudMsg('File Cloud dibuka: '+name+'. File lokal dengan nama sama tidak ditimpa jika isinya berbeda.');
+   };
+   box.append(b);
+  });
+ };
+ cloudClient.auth.getSession().then(({data,error})=>{if(error)cloudMsg(error.message,true);cloudRender(data?.session?.user||null)});
+ cloudClient.auth.onAuthStateChange((_event,session)=>cloudRender(session?.user||null));
+}
 
 </script>
 
